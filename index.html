@@ -43,6 +43,8 @@ img{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 22px}
 footer{padding:30px 0 90px;font-size:.85rem;color:var(--gris);text-align:center}
 .fijo{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(246,241,232,.96);border-top:1px solid var(--arena)}
 .fijo .boton{max-width:640px;margin:0 auto;min-height:52px}
+.fijo{transition:transform .25s ease}
+.fijo.oculto{transform:translateY(110%)}
 @media(min-width:720px){.dos{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -181,6 +183,17 @@ footer{padding:30px 0 90px;font-size:.85rem;color:var(--gris);text-align:center}
     enlaces[i].href = url;
     enlaces[i].target = "_blank";
     enlaces[i].rel = "noopener";
+  }
+  // El botón fijo se esconde mientras se ve otro botón de WhatsApp o el pie: así nunca tapa ni se duplica.
+  var fijo = document.querySelector(".fijo");
+  var vigilar = document.querySelectorAll("main [data-wa], footer");
+  if (fijo && "IntersectionObserver" in window){
+    var visibles = new Set();
+    var obs = new IntersectionObserver(function(entradas){
+      entradas.forEach(function(e){ if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); });
+      fijo.classList.toggle("oculto", visibles.size > 0);
+    });
+    vigilar.forEach(function(el){ obs.observe(el); });
   }
 })();
 </script>
